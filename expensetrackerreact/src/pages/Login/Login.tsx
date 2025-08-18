@@ -5,8 +5,6 @@ import { LoginContext} from "../../components/LoginManager/LoginContext";
 import { useNavigate } from "react-router-dom";
 import "./Login.scss"
 
-
-
 export function Login() : JSX.Element {
 
     const loginContext = useContext(LoginContext);

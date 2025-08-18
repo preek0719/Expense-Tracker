@@ -70,7 +70,7 @@ export async function addTransaction(newTransaction: NewTransaction) {
 }
 
 export async function removeTransaction(id: number) {
-    const response = await fetch("http://localhost:5152/transactions/removeTransaction/${id}", {
+    const response = await fetch(`http://localhost:5152/transactions/${id}`, {
         method: "DELETE", 
         credentials: "include",       
     });

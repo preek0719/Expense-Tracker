@@ -5,9 +5,11 @@ export interface BudgetContextType  {
     budget: string;
     expense: string;
     balance: string;
+    budgetDisplay: boolean;
     setBudget: (value: string) => void;
     setExpense: (value: string) => void;
     setBalance: (value: string) => void;
+    setBudgetDisplay: (value: boolean) => void;
     fetchBudget : () => void
 }
 
@@ -18,7 +20,7 @@ export function BudgetManager({children}: {children: React.ReactNode}) : JSX.Ele
          const [budget, setBudget] = useState<string>('');
          const [expense, setExpense] = useState<string>('');
          const [balance, setBalance] = useState<string>('');
-     //     const [budgetDisplay, setBudgetDisplay] = useState(false);
+         const [budgetDisplay, setBudgetDisplay] = useState(false);
 
          const fetchBudget = async () => {      
                  await getBudget()
@@ -32,13 +34,13 @@ export function BudgetManager({children}: {children: React.ReactNode}) : JSX.Ele
              };  
 
           useEffect(() => {   
-               //    setBudgetDisplay(true); 
+                  setBudgetDisplay(true); 
                   fetchBudget();
           }, []);   
 
 
           return (
-                  <BudgetContext.Provider value={{budget, expense, balance, setBudget, setBalance, setExpense, fetchBudget }}>
+                  <BudgetContext.Provider value={{budget, expense, balance, budgetDisplay, setBudget, setBalance, setExpense, setBudgetDisplay, fetchBudget }}>
                       {children}
                   </BudgetContext.Provider>
               );

@@ -14,9 +14,6 @@ export function AddTransactions(): JSX.Element {
         expenseType: TransactionTypes[];
     }
 
-    // const [budget, setBudget] = useState<string>('');
-    // const [expense, setExpense] = useState<string>('');
-    // const [balance, setBalance] = useState<string>('');
     const budgetContextManager = useContext(BudgetContext);
     const [showTable, setShowTable] = useState(false);
     const [expenseTypes, setExpenseTypes] = useState<TransactionTypes[]>([]);
@@ -27,17 +24,7 @@ export function AddTransactions(): JSX.Element {
     const [loading, setLoading] = useState(false);
     const hasNumber = /^(0|[1-9][0-9]*)$/;
 
-    // const fetchBudget = async () => {      
-    //         await getBudget()
-    //         .then((response) => 
-    //             {
-    //                 setBudget(response.budget.toString());
-    //                 setExpense(response.expense.toString());
-    //                 setBalance(response.balance.toString());
-    //             })  
-    //         .catch((err) => console.log(err));        
-    //     };    
-   
+  
     useEffect(() => {
         getAllTransactionTypes()
             .then((response) => {setExpenseTypes(response)})

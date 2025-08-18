@@ -6,28 +6,12 @@ import "./Budget.scss"
 
 export function Budget(): JSX.Element {
    
-    // const [budget, setBudget] = useState<string>('');
-    // const [expense, setExpense] = useState<string>('');
-    // const [balance, setBalance] = useState<string>('');
     const budgetContextManager = useContext(BudgetContext);
-    const [inputBudget, setInputBudget] = useState<string>('');
-    const [budgetDisplay, setBudgetDisplay] = useState(false);
+    const [inputBudget, setInputBudget] = useState<string>('');   
     const [disabled, setDisabled] = useState(true);
     const [loading, setLoading] = useState(false);
     const hasNumber = /^(0|[1-9][0-9]*)$/;
     
-
-    // const fetchBudget = async () => {      
-    //     await getBudget()
-    //     .then((response) => 
-    //         {
-               
-    //             // setBudget(response.budget.toString());
-    //             // setExpense(response.expense.toString());
-    //             // setBalance(response.balance.toString());
-    //         })  
-    //     .catch((err) => console.log(err));        
-    // };    
 
     const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         setInputBudget(e.target.value);
@@ -46,7 +30,7 @@ export function Budget(): JSX.Element {
             .then(() => {budgetContextManager?.fetchBudget()})
             .then(() => {
                 setInputBudget('');
-                setBudgetDisplay(true);
+                budgetContextManager?.setBudgetDisplay(true);
                 setDisabled(false);
                 setLoading(false);
             })
@@ -60,17 +44,11 @@ export function Budget(): JSX.Element {
             .then(() => {budgetContextManager?.fetchBudget()})
             .then(() => {
                 setInputBudget('');
-                setBudgetDisplay(true);
+                budgetContextManager?.setBudgetDisplay(true);
                 setLoading(false); 
             })
             .catch((err) => {console.log(err)}) 
     }    
-
-   
-    // useEffect(() => {   
-    //     setBudgetDisplay(true); 
-    //     fetchBudget();
-    // }, []);
 
     const LoadingSpinner = () => {
          return (
@@ -101,12 +79,9 @@ export function Budget(): JSX.Element {
                 <th>Balance</th>
             </tr>
             <tr>
-                <td>{budgetDisplay && <p>{budgetContextManager?.balance}</p>}</td>
-                <td>{budgetDisplay && <p>{budgetContextManager?.expense}</p>}</td>
-                <td>{budgetDisplay && <p>{budgetContextManager?.balance}</p>}</td>
-                {/* <td>{budgetDisplay && <p>{budget}</p>}</td>
-                <td>{budgetDisplay && <p>{expense}</p>}</td>
-                <td>{budgetDisplay && <p>{balance}</p>}</td> */}
+                <td>{budgetContextManager?.budgetDisplay && <p>{budgetContextManager?.budget}</p>}</td>
+                <td>{budgetContextManager?.budgetDisplay && <p>{budgetContextManager?.expense}</p>}</td>
+                <td>{budgetContextManager?.budgetDisplay && <p>{budgetContextManager?.balance}</p>}</td>
             </tr>   
             </tbody>
         </table>         
