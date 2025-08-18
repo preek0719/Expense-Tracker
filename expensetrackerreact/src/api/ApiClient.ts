@@ -4,10 +4,17 @@ export interface ListResponse<T> {
 
 export interface TransactionResponse {
     id: number,
-    transactionDate: Date,
+    transactionDate: string,
     transactionAmount: number,
     transactionType: string,
-    userId: string
+}
+
+export interface BudgetResponse {
+    id: number,
+    updatedDate: string,
+    budget: number,
+    expense: number,
+    balance: number
 }
 
 export interface TransactionTypes {
@@ -16,15 +23,13 @@ export interface TransactionTypes {
 }
 
 export interface NewTransaction {
-    date: Date,
+    date: string,
     transactionAmount: number,
-    transactionTypeId: number,
-    userId: string
+    transactionType: string,
 }
 
 export interface NewBudget {
     budget: number,
-    userId: string
 }
 
 export async function getAllTransactions(): Promise<TransactionResponse[]> {
@@ -37,14 +42,22 @@ export async function getAllTransactionTypes(): Promise<TransactionTypes[]> {
     return await response.json();
 }
 
-export async function getTransaction(userId: string): Promise<TransactionResponse[]> {
-     const response = await fetch("http://localhost:5152/transaction/${userId}");
+export async function getTransaction(): Promise<TransactionResponse[]> {
+     const response = await fetch("http://localhost:5152/transactions/transaction");
+    return await response.json();
+}
+
+export async function getBudget(): Promise<BudgetResponse> {
+    const response = await fetch("http://localhost:5152/transactions/budget", {
+    credentials: "include",
+    });
     return await response.json();
 }
 
 export async function addTransaction(newTransaction: NewTransaction) {
     const response = await fetch("http://localhost:5152/transactions/addTransaction", {
         method: "POST",
+        credentials: "include",
         headers: {
             "Content-Type": "application/json"
         },
@@ -56,9 +69,36 @@ export async function addTransaction(newTransaction: NewTransaction) {
     }
 }
 
+export async function removeTransaction(id: number) {
+    const response = await fetch("http://localhost:5152/transactions/removeTransaction/${id}", {
+        method: "DELETE", 
+        credentials: "include",       
+    });
+    
+    if (!response.ok) {
+        throw new Error(await response.json())
+    }
+}
+
 export async function addBudget(newBudget: NewBudget) {
     const response = await fetch("http://localhost:5152/transactions/addBudget", {
         method: "POST",
+        credentials: "include",
+        headers: {
+            "Content-Type": "application/json"
+        },
+        body: JSON.stringify(newBudget), 
+    });
+    
+    if (!response.ok) {
+        throw new Error(await response.json())
+    }
+}
+
+export async function removeBudget(newBudget: NewBudget) {
+    const response = await fetch("http://localhost:5152/transactions/removeBudget", {
+        method: "POST",
+        credentials: "include",
         headers: {
             "Content-Type": "application/json"
         },

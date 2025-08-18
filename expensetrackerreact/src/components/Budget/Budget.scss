@@ -1,0 +1,16 @@
+#manage-budget {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    gap: 20px;
+}
+
+.expense div label {
+    padding: 5px;
+    margin-left: 2px;
+}
+
+.expense div button {
+    margin-left: 4px;
+}

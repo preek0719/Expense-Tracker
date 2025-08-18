@@ -9,7 +9,7 @@ public class TransactionsRequest
 
     public float transactionAmount { get; set; }
 
-    public int transactionTypeId { get; set; }
+    public string? transactionType { get; set; }
 
 
 }

@@ -14,7 +14,7 @@ public class Summary
 
     public float balance { get; set; }
 
-    public string UserId { get; set; }
+    public string? UserId { get; set; }
     public User? User { get; set; }
 
 

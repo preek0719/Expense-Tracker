@@ -1,5 +1,4 @@
-import { jsxs } from "react/jsx-runtime";
-import {LoginContext} from "./LoginContext";
+import {LoginContext} from "../../components/LoginManager/LoginContext";
 import { JSX, ReactNode, useState } from "react";
 
 

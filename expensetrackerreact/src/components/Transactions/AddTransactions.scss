@@ -1,0 +1,35 @@
+#manage-expense {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    gap: 20px;
+}
+
+.expense div label {
+    padding: 5px;
+    margin-left: 2px;
+}
+
+.expense div button {
+    margin-left: 4px;
+}
+
+
+#summary-table, th, td {
+    border: 1px solid;
+}
+
+th {
+    background-color: rgb(158, 157, 157);
+    padding: 5px;
+}
+
+td {
+    text-align: center;
+    padding: 5px;
+}
+
+ tr:nth-child(even) {
+    height: 50px;
+}

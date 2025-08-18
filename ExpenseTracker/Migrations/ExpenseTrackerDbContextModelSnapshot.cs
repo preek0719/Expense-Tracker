@@ -31,7 +31,6 @@ namespace ExpenseTracker.Migrations
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
 
                     b.Property<string>("UserId")
-                        .IsRequired()
                         .HasColumnType("text");
 
                     b.Property<float>("balance")
@@ -302,9 +301,7 @@ namespace ExpenseTracker.Migrations
                 {
                     b.HasOne("ExpenseTracker.Models.Database.User", "User")
                         .WithMany()
-                        .HasForeignKey("UserId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
+                        .HasForeignKey("UserId");
 
                     b.Navigation("User");
                 });

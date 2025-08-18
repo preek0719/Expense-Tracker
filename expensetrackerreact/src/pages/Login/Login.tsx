@@ -1,9 +1,9 @@
 import { JSX, useContext, useState } from "react";
 import {useForm} from "react-hook-form";
 import {logIn} from "../../api/ApiClient"
-import { LoginContext} from "../LoginManager/LoginContext";
+import { LoginContext} from "../../components/LoginManager/LoginContext";
 import { useNavigate } from "react-router-dom";
-import { TestHomePage } from "../TestHomePage";
+import "./Login.scss"
 
 
 
@@ -24,7 +24,7 @@ export function Login() : JSX.Element {
         try {
         const result = await logIn(data.email, data.password);
         loginContext.login();
-        navigate("/testhome");
+        navigate("/summary");
         }
         catch (e: any) {
             setError(e.message);
@@ -35,12 +35,14 @@ export function Login() : JSX.Element {
 
     return (
         <div>
+            
             <form id="login-form" onSubmit={handleSubmit(submit)}>
+            <h2>Log-In</h2>
             <input {...register("email", {required: "Email is required"})} type="email"></input>
             {errors.email && (<span className="error">{errors.email.message}</span> )}
             <input {...register("password", {required: "Password is required"})} type="password"></input>
             {errors.password && (<span className="error">{errors.password.message}</span>)}
-            <button type="submit">Submit</button>
+            <button className="submit" type="submit">Submit</button>
             </form>
             {error && (<span className="error">{error}</span>)}
         </div>
