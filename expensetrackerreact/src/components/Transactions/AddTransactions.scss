@@ -11,14 +11,13 @@
     margin-left: 2px;
 }
 
-.expense div button {
-    margin-left: 4px;
+button {
+    // margin-left: 4px;
+     border-radius: 5px;
+    cursor: pointer;
 }
 
 
-#summary-table, th, td {
-    border: 1px solid;
-}
 
 th {
     background-color: rgb(158, 157, 157);

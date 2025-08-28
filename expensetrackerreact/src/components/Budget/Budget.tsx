@@ -1,6 +1,6 @@
-import React, { JSX, useContext, useState, useEffect } from "react";
+import React, { JSX, useContext, useState } from "react";
 import { ClipLoader } from 'react-spinners';
-import {addBudget, removeBudget, getBudget} from "../../api/ApiClient"
+import {addBudget, removeBudget} from "../../api/ApiClient"
 import {BudgetContext} from "./BudgetContext";
 import "./Budget.scss"
 
@@ -18,7 +18,7 @@ export function Budget(): JSX.Element {
         if (hasNumber.test(e.target.value)) {
             setDisabled(false);            
         }
-        if (e.target.value == '') {
+        if (e.target.value === '') {
             setDisabled(true);
         }
     }
@@ -68,7 +68,7 @@ export function Budget(): JSX.Element {
     return (
     <div id="manage-budget">
         <h2>Manage your budget</h2>
-        <input type="number"  value={inputBudget} onChange={handleChange}></input>
+        <input id="budget" type="number"  value={inputBudget} onChange={handleChange}></input>
         <button type="submit" disabled={disabled} onClick={addToBudget}>Add to Budget</button>
         <button type="submit" disabled={disabled} onClick={removeFromBudget}>Remove from Budget</button>
         <table id='summary-table'>

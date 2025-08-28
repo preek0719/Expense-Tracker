@@ -1,5 +1,5 @@
 import {LoginContext} from "../../components/LoginManager/LoginContext";
-import { JSX, ReactNode, useState } from "react";
+import { JSX, useState } from "react";
 
 
 interface LoginProviderProps {
@@ -12,17 +12,17 @@ export function LoginManager(props: LoginProviderProps): JSX.Element {
     const [,setLoggedIn] = useState(false);
 
     function login() {
-        localStorage.setItem("isLoggedIn", "true");
+        sessionStorage.setItem("isLoggedIn", "true");
         setLoggedIn(true);
     }
 
     function logOut() {
-        localStorage.setItem("isLoggedIn", "false");
+        sessionStorage.setItem("isLoggedIn", "false");
         setLoggedIn(false);
     }
 
     function generateContext() {
-        const loggedInStatus = localStorage.getItem("isLoggedIn");
+        const loggedInStatus = sessionStorage.getItem("isLoggedIn");
         return {
             isLoggedIn: loggedInStatus ? JSON.parse(loggedInStatus!) : false,
             login: login,

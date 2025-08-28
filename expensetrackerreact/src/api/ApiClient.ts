@@ -32,10 +32,27 @@ export interface NewBudget {
     budget: number,
 }
 
-export async function getAllTransactions(): Promise<TransactionResponse[]> {
-    const response = await fetch("http://localhost:5152/transactions");
+export interface NewUser {
+    userName: string,
+    email: string,
+    password: string
+}
+
+export async function getAllTransactions(fromDate?: string, toDate?: string): Promise<TransactionResponse[]> {
+
+    const queryParams = new URLSearchParams();
+    if(fromDate) {
+        queryParams.append("fromDate", fromDate);
+    }
+    if(toDate) {
+         queryParams.append("toDate", toDate);
+    }
+    const response = await fetch(`http://localhost:5152/transactions?${queryParams}`, {
+    credentials: "include",
+    });
     return await response.json();
 }
+
 
 export async function getAllTransactionTypes(): Promise<TransactionTypes[]> {
      const response = await fetch("http://localhost:5152/transactions/transactionType");
@@ -47,8 +64,15 @@ export async function getTransaction(): Promise<TransactionResponse[]> {
     return await response.json();
 }
 
-export async function getBudget(): Promise<BudgetResponse> {
-    const response = await fetch("http://localhost:5152/transactions/budget", {
+export async function getBudget(fromDate?: string, toDate?: string): Promise<BudgetResponse> {
+     const queryParams = new URLSearchParams();
+    if(fromDate) {
+        queryParams.append("fromDate", fromDate);
+    }
+    if(toDate) {
+         queryParams.append("toDate", toDate);
+    }
+    const response = await fetch("http://localhost:5152/transactions/budget?${queryParams}", {
     credentials: "include",
     });
     return await response.json();
@@ -124,6 +148,31 @@ export async function logIn(email: string, password: string) {
 
     if (!response.ok) {
         let errorMessage = "Login Failed";
+        try {
+             const errorData = await response.json();
+             errorMessage = errorData.message || errorMessage;
+        } catch {
+            errorMessage = response.statusText || errorMessage;
+        }
+
+        throw new Error(errorMessage);
+    }
+    
+    return response.json();
+}
+
+export async function createUser(newUser: {userName: string, email: string, password: string}) {
+    
+
+     const response = await fetch("http://localhost:5152/users/create", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify(newUser)
+    });
+     if (!response.ok) {
+        let errorMessage = "User not created";
         try {
              const errorData = await response.json();
              errorMessage = errorData.message || errorMessage;

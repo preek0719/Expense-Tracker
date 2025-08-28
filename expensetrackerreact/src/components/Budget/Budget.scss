@@ -6,11 +6,17 @@
     gap: 20px;
 }
 
-.expense div label {
-    padding: 5px;
-    margin-left: 2px;
+#manage-budget button {
+    border-radius: 5px;
+    cursor: pointer;
 }
 
-.expense div button {
-    margin-left: 4px;
+#budget {
+    width: 10%
+   
+}
+
+#summary-table, th, td {
+    border: 1px solid;
+     border-radius: 5px;
 }

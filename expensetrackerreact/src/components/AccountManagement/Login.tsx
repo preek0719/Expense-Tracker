@@ -14,7 +14,7 @@ export function Login() : JSX.Element {
     const {register, handleSubmit, formState: {errors}} = useForm({
         defaultValues : {
             email: "",
-            password: ""
+            password: "",
         },
     });
 
@@ -23,26 +23,28 @@ export function Login() : JSX.Element {
         const result = await logIn(data.email, data.password);
         loginContext.login();
         navigate("/summary");
+        setError("");
         }
         catch (e: any) {
             setError(e.message);
-        }
-        setError("");
+        }      
       
     }
 
     return (
-        <div>
-            
+        <div className="login-form-container">            
             <form id="login-form" onSubmit={handleSubmit(submit)}>
-            <h2>Log-In</h2>
-            <input {...register("email", {required: "Email is required"})} type="email"></input>
+            <h2>Sign-In</h2>
+            <label>Email</label>
+            <input {...register("email", {required: "Email is required"})} type="email"></input>            
             {errors.email && (<span className="error">{errors.email.message}</span> )}
+            <label>Password</label>
             <input {...register("password", {required: "Password is required"})} type="password"></input>
             {errors.password && (<span className="error">{errors.password.message}</span>)}
+            {error && (<span className="error">{error}</span>)}
             <button className="submit" type="submit">Submit</button>
             </form>
-            {error && (<span className="error">{error}</span>)}
+            
         </div>
     );
 

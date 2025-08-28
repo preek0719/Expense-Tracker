@@ -7,7 +7,8 @@ public class Summary
     [Key]
     public int Id { get; set; }
 
-    public DateOnly updatedDate { get; set; }
+    public DateOnly? budgetUpdatedDate { get; set; }
+    public DateOnly? expenseUpdatedDate { get; set; }
     public float budget { get; set; }
 
     public float expense { get; set; }

@@ -1,0 +1,40 @@
+﻿using System;
+using Microsoft.EntityFrameworkCore.Migrations;
+
+#nullable disable
+
+namespace ExpenseTracker.Migrations
+{
+    /// <inheritdoc />
+    public partial class UpdateModel2 : Migration
+    {
+        /// <inheritdoc />
+        protected override void Up(MigrationBuilder migrationBuilder)
+        {
+            migrationBuilder.RenameColumn(
+                name: "updatedDate",
+                table: "Summary",
+                newName: "expenseUpdatedDate");
+
+            migrationBuilder.AddColumn<DateOnly>(
+                name: "budgetUpdatedDate",
+                table: "Summary",
+                type: "date",
+                nullable: false,
+                defaultValue: new DateOnly(1, 1, 1));
+        }
+
+        /// <inheritdoc />
+        protected override void Down(MigrationBuilder migrationBuilder)
+        {
+            migrationBuilder.DropColumn(
+                name: "budgetUpdatedDate",
+                table: "Summary");
+
+            migrationBuilder.RenameColumn(
+                name: "expenseUpdatedDate",
+                table: "Summary",
+                newName: "updatedDate");
+        }
+    }
+}

@@ -47,19 +47,23 @@ public class UsersController : ControllerBase
                 Email = newUser.Email,
             };
 
-            if (await _userManager.FindByNameAsync(newUser.UserName) != null)
+            if (await _userManager.FindByNameAsync(newUser.UserName!) != null)
             {
-                return BadRequest("Username is taken");
+                return BadRequest(new { message = "Username is taken" });
             }
 
-            else if (await _userManager.FindByEmailAsync(newUser.Email) != null)
+            else if (await _userManager.FindByEmailAsync(newUser.Email!) != null)
             {
-                return BadRequest("Email exists");
+                return BadRequest(new { message = "Email exists" });
             }
 
 
-            var result = await _userManager.CreateAsync(user, newUser.Password);
-
+            var result = await _userManager.CreateAsync(user, newUser.Password!);
+            if (result.Succeeded == false)
+                {
+                    return BadRequest
+                    (new { message = "Password rules do not comply - Should contain 6 characters with atleast 1 uppercase, 1 lowercase, 1 non-alphanumeric and 1 number" });
+                }
         }
         catch (Exception ex)
         {
@@ -67,7 +71,7 @@ public class UsersController : ControllerBase
         }
 
 
-        return StatusCode(StatusCodes.Status201Created, "User Created");
+        return StatusCode(StatusCodes.Status201Created, new { message = "User Created" });
 
     }
 
@@ -93,7 +97,7 @@ public class UsersController : ControllerBase
         }
         else
         {
-            return Unauthorized(new { message = "Cannot login" });
+            return Unauthorized(new { message = "Password is incorrect" });
         }
     }
 

@@ -39,10 +39,13 @@ namespace ExpenseTracker.Migrations
                     b.Property<float>("budget")
                         .HasColumnType("real");
 
+                    b.Property<DateOnly?>("budgetUpdatedDate")
+                        .HasColumnType("date");
+
                     b.Property<float>("expense")
                         .HasColumnType("real");
 
-                    b.Property<DateOnly>("updatedDate")
+                    b.Property<DateOnly?>("expenseUpdatedDate")
                         .HasColumnType("date");
 
                     b.HasKey("Id");
