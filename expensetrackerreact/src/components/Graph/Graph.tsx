@@ -15,20 +15,12 @@ export function Graph(): JSX.Element {
     const [expense, setExpense] = useState<string>('');
     const [balance, setBalance] = useState<string>('');
 
-      useEffect(() => {                            
-                          getBudget(fromDate, toDate)
-                           .then((response) => 
-                     {
-                         setBudget(response.budget.toString());
-                         setExpense(response.expense.toString());
-                         setBalance(response.balance.toString())});
-                  }, [graphDisplay]);  
-    
     const setGraphValues = async (e: React.FormEvent) => {
         e.preventDefault();
         //  setLoading(true); 
+       
          await getAllTransactions(fromDate, toDate)
-          .then((response) => {
+          .then(async (response) => {
             
             const transactionSum  = response.reduce((acc, curValue) => acc + curValue.transactionAmount, 0);
           
@@ -40,9 +32,7 @@ export function Graph(): JSX.Element {
                                 .reduce((acc, e) => acc +e.transactionAmount, 0);   
                                 expenseWithTransaction.push({[type]: (sum / transactionSum)*100 })
         });
-
-        
-         
+       
             
         let data: { id: number, value: number, label: string }[] = [];
         expenseWithTransaction.forEach(te => {
@@ -54,6 +44,13 @@ export function Graph(): JSX.Element {
          data.push(...entries);
         });
         setPieData(data);
+        
+        const budgetResponse = await getBudget(toDate);
+            setBudget(budgetResponse.budget.toString());
+            setExpense(budgetResponse.expense.toString());
+            setBalance(budgetResponse.balance.toString());
+        
+
         setGraphDisplay(true);
         })        
            .catch((err) => console.log(err));

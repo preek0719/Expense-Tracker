@@ -7,7 +7,8 @@ import "./Budget.scss"
 export function Budget(): JSX.Element {
    
     const budgetContextManager = useContext(BudgetContext);
-    const [inputBudget, setInputBudget] = useState<string>('');   
+    const [inputBudget, setInputBudget] = useState<string>('');  
+    const [budgetDate, setBudgetDate] = useState(new Date().toISOString().split('T')[0]); 
     const [disabled, setDisabled] = useState(true);
     const [loading, setLoading] = useState(false);
     const hasNumber = /^(0|[1-9][0-9]*)$/;
@@ -23,7 +24,7 @@ export function Budget(): JSX.Element {
         e.preventDefault(); 
         setLoading(true);           
         try {
-            await addBudget({ budget: Number(inputBudget) });
+            await addBudget({ date: budgetDate, budget: Number(inputBudget) });
             await budgetContextManager?.fetchBudget();
             budgetContextManager?.setBudgetDisplay(true);
             setInputBudget('');
@@ -41,7 +42,7 @@ export function Budget(): JSX.Element {
         setLoading(true); 
         
         try {
-            await removeBudget({ budget: Number(inputBudget) });
+            await removeBudget({ date: budgetDate, budget: Number(inputBudget) });
             await budgetContextManager?.fetchBudget();
             budgetContextManager?.setBudgetDisplay(true);
             setInputBudget('');
@@ -83,6 +84,7 @@ export function Budget(): JSX.Element {
     <div id="manage-budget">
         <h2>Manage your budget</h2>
         <input id="budget" type="number"  value={inputBudget} onChange={handleChange}></input>
+        <input type="date" disabled={disabled} className="budget-date" value={budgetDate} onChange={(e: React.ChangeEvent<HTMLInputElement>)  => setBudgetDate(e.target.value)} />
         <button type="submit" disabled={disabled} onClick={addToBudget}>Add to Budget</button>
         <button type="submit" disabled={disabled} onClick={removeFromBudget}>Remove from Budget</button>
         <table id='summary-table'>

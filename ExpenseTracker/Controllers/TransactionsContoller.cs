@@ -69,7 +69,7 @@ public class TransactionsController : ControllerBase
 
     [HttpGet("budget")]
     [Authorize]
-    public async Task<ActionResult<BudgetResponse>> GetBudget(DateOnly? fromDate, DateOnly? toDate)
+    public async Task<ActionResult<BudgetResponse>> GetBudget(DateOnly? onDate)
     {   
         var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
         if (userId == null)
@@ -79,16 +79,13 @@ public class TransactionsController : ControllerBase
 
         var query = _context.Summary.Where(t => t.UserId == userId);
         
-        if (fromDate.HasValue)
+       
+         if (onDate.HasValue)
         {
-            query = query.Where(t => t.budgetUpdatedDate >= fromDate.Value);
-        }
-         if (toDate.HasValue)
-        {
-            query = query.Where(t => t.budgetUpdatedDate <= toDate.Value);
+            query = query.Where(t => t.budgetUpdatedDate <= onDate.Value);
         }
 
-        var budget = await query.OrderByDescending(s => s.budgetUpdatedDate).ThenByDescending(s => s.Id).Select(s => new BudgetResponse
+        var budget = await query.OrderByDescending(s => s.budgetUpdatedDate).Select(s => new BudgetResponse
         {
             Id = s.Id,
             date = (DateOnly)s.budgetUpdatedDate!,
@@ -151,10 +148,14 @@ public class TransactionsController : ControllerBase
                         totalTransactionAmount = await _context.Transactions.Where(t => t.UserId == userId && t.date <= summary.budgetUpdatedDate).Select(t =>
                                         t.transactionAmount
                                     ).SumAsync();
-                    Console.WriteLine(totalTransactionAmount);            
+                               
                         summary.expense = totalTransactionAmount;
                         summary.balance = summary.budget - summary.expense;
-                        summary.expenseUpdatedDate = transactionsRequest.date;
+                        if (summary.expenseUpdatedDate == null)
+                        {
+                        summary.expenseUpdatedDate = transactionsRequest.date;   
+                        }
+                        
                         _context.Summary.Update(summary);
                     }    
                     await _context.SaveChangesAsync();               
@@ -210,7 +211,10 @@ public class TransactionsController : ControllerBase
                                     ).SumAsync();
                         summary.expense = totalTransactionAmount;
                         summary.balance = summary.budget - summary.expense;
-                        summary.expenseUpdatedDate = transactionsRequest.date;
+                        if (summary.expenseUpdatedDate == null)
+                        {
+                        summary.expenseUpdatedDate = transactionsRequest.date;   
+                        }
                         _context.Summary.Update(summary);
                     }    
                     await _context.SaveChangesAsync();               
@@ -335,7 +339,7 @@ public class TransactionsController : ControllerBase
                     summary.budget += budgetRequest.budget;
                     summary.balance = summary.budget - summary.expense;
                     _context.Summary.Update(summary);
-                    Console.WriteLine(summary.budget);
+                    
                 }
                 await _context.SaveChangesAsync();
             }
@@ -343,7 +347,7 @@ public class TransactionsController : ControllerBase
             
             if (oldSummary == null && previousSummaries != null)
             {
-            Console.WriteLine("inside block");
+           
                 newSummary.UserId = userId;
                 newSummary.budgetUpdatedDate = budgetRequest.date;
                 newSummary.budget = previousSummaries.budget + budgetRequest.budget;
@@ -375,7 +379,7 @@ public class TransactionsController : ControllerBase
             else
             {
                 
-                var existingSummary = oldSummary;
+            var existingSummary = oldSummary;
             if (existingSummary != null)
             {
                 existingSummary.budgetUpdatedDate = budgetRequest.date;

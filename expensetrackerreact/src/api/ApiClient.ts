@@ -29,6 +29,7 @@ export interface NewTransaction {
 }
 
 export interface NewBudget {
+    date: string,
     budget: number,
 }
 
@@ -64,15 +65,12 @@ export async function getTransaction(): Promise<TransactionResponse[]> {
     return await response.json();
 }
 
-export async function getBudget(fromDate?: string, toDate?: string): Promise<BudgetResponse> {
+export async function getBudget(toDate?: string): Promise<BudgetResponse> {
      const queryParams = new URLSearchParams();
-    if(fromDate) {
-        queryParams.append("fromDate", fromDate);
-    }
     if(toDate) {
-         queryParams.append("toDate", toDate);
+         queryParams.append("onDate", toDate);
     }
-    const response = await fetch("http://localhost:5152/transactions/budget?${queryParams}", {
+    const response = await fetch(`http://localhost:5152/transactions/budget?${queryParams}`, {
     credentials: "include",
     });
     return await response.json();
