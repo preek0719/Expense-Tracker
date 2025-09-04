@@ -1,6 +1,6 @@
 import { JSX, useContext, useState } from "react";
 import {useForm} from "react-hook-form";
-import {createUser} from "../../api/ApiClient"
+import {createUser, logIn} from "../../api/ApiClient"
 import { LoginContext} from "../../components/LoginManager/LoginContext";
 import { useNavigate } from "react-router-dom";
 import "./RegisterUser.scss"
@@ -23,7 +23,8 @@ export function RegisterUser() : JSX.Element {
             try {
             const result = await createUser(data);
             loginContext.login();
-            navigate("/summary");
+            await logIn(data.email, data.password);
+            navigate("/summary");            
             setError("");
             }
             catch (e: any) {

@@ -109,12 +109,8 @@ public class TransactionsController : ControllerBase
         {
             return Unauthorized("User not found");
         }
-
-        var oldSummary = await _context.Summary.Where(s => s.UserId == userId && s.budgetUpdatedDate <= transactionsRequest.date).OrderByDescending(s => s.Id).FirstOrDefaultAsync();
-               
-        if (oldSummary != null)
-        {
-            var transaction = new Transactions
+    
+        var transaction = new Transactions
             {
                 UserId = userId,
                 date = transactionsRequest.date,
@@ -127,47 +123,112 @@ public class TransactionsController : ControllerBase
             _context.Transactions.Add(transaction);
             await _context.SaveChangesAsync();
 
-            var totalTransactionAmount = await _context.Transactions.Where(t => t.UserId == userId && t.date <= transactionsRequest.date).Select(t =>
+        var totalTransactionAmount = await _context.Transactions.Where(t => t.UserId == userId && t.date <= transactionsRequest.date).Select(t =>
                 t.transactionAmount
             ).SumAsync();
-        
-            var newSummary = new Summary();
 
-            newSummary!.UserId = userId;
-            newSummary.expense = totalTransactionAmount;
-            newSummary.budget = oldSummary.budget;
-            newSummary.balance = oldSummary.budget - totalTransactionAmount;
-            newSummary.expenseUpdatedDate = transactionsRequest.date;
-            newSummary.budgetUpdatedDate = transactionsRequest.date;
+        var affectedSummary =  await _context.Summary.Where(s => s.UserId == userId && s.budgetUpdatedDate == transactionsRequest.date)
+                    .FirstOrDefaultAsync();
 
-            _context.Summary.Add(newSummary);
+        if (affectedSummary != null)
+        {
+
+            affectedSummary.expense = totalTransactionAmount;
+            affectedSummary.balance = affectedSummary.budget - affectedSummary.expense;
+            affectedSummary.expenseUpdatedDate = transactionsRequest.date;
+            _context.Summary.Update(affectedSummary);
             await _context.SaveChangesAsync();
+            
+            var futureSummaries = 
+            await _context.Summary
+                .Where(s => s.UserId == userId && s.budgetUpdatedDate > transactionsRequest.date)
+                .ToListAsync()
+           ;
 
-            var latestSummary = await _context.Summary.Where(s => s.UserId == userId)
-                            .OrderByDescending(s => s.budgetUpdatedDate).ThenByDescending(s => s.Id)
-                            .FirstOrDefaultAsync();
-            var updatedTransactionAmount = await _context.Transactions.Where(t => t.UserId == userId && t.date <= latestSummary.budgetUpdatedDate).Select(t =>
-                t.transactionAmount
-            ).SumAsync();                
-
-            if (latestSummary != null)
-            {
-                latestSummary.expense = updatedTransactionAmount;
-                latestSummary.balance = latestSummary.budget - updatedTransactionAmount;
-                latestSummary.expenseUpdatedDate = DateOnly.FromDateTime(DateTime.UtcNow);
-
-                _context.Summary.Update(latestSummary);
-                await _context.SaveChangesAsync();
-            }
-
-            return Ok(new { message = "Transaction has been created successfully" });
-        }
+            if (futureSummaries.Count != 0) {
+                foreach (var summary in futureSummaries)
+                    {   
+                        totalTransactionAmount = await _context.Transactions.Where(t => t.UserId == userId && t.date <= summary.budgetUpdatedDate).Select(t =>
+                                        t.transactionAmount
+                                    ).SumAsync();
+                    Console.WriteLine(totalTransactionAmount);            
+                        summary.expense = totalTransactionAmount;
+                        summary.balance = summary.budget - summary.expense;
+                        summary.expenseUpdatedDate = transactionsRequest.date;
+                        _context.Summary.Update(summary);
+                    }    
+                    await _context.SaveChangesAsync();               
+                }    
+           }
         else
         {
-            return BadRequest(new { message = "Add your budget before adding expenses" });
+
+            var closestBefore =
+                    await _context.Summary.Where(s => s.UserId == userId && s.budgetUpdatedDate < transactionsRequest.date)
+                    .OrderBy(s => s.budgetUpdatedDate)
+                    .FirstOrDefaultAsync();
+
+            var closestAfter = closestBefore == null ?
+                    await _context.Summary.Where(s => s.UserId == userId && s.expenseUpdatedDate > transactionsRequest.date)
+                    .OrderBy(s => s.budgetUpdatedDate)
+                    .FirstOrDefaultAsync()
+                     : null;
+
+            var closestSummary = closestBefore ?? closestAfter;
+
+            if (closestSummary != null)
+            {
+
+                totalTransactionAmount = await _context.Transactions.Where(t => t.UserId == userId && t.date <= transactionsRequest.date).Select(t =>
+                t.transactionAmount
+              ).SumAsync();
+
+                var newSummary = new Summary();
+
+                newSummary!.UserId = userId;
+                newSummary.expense = totalTransactionAmount;
+                newSummary.budget = closestSummary.budget;
+                newSummary.balance = closestSummary.budget - totalTransactionAmount;
+                newSummary.expenseUpdatedDate = transactionsRequest.date;
+                newSummary.budgetUpdatedDate = transactionsRequest.date;
+
+                _context.Summary.Add(newSummary);
+                await _context.SaveChangesAsync();
+
+
+            var futureSummaries = 
+            await _context.Summary
+                .Where(s => s.UserId == userId && s.budgetUpdatedDate > transactionsRequest.date)
+                .ToListAsync()
+           ;
+
+            if (futureSummaries.Count != 0) {
+                foreach (var summary in futureSummaries)
+                    {   
+                        totalTransactionAmount = await _context.Transactions.Where(t => t.UserId == userId && t.date <= summary.budgetUpdatedDate).Select(t =>
+                                        t.transactionAmount
+                                    ).SumAsync();
+                        summary.expense = totalTransactionAmount;
+                        summary.balance = summary.budget - summary.expense;
+                        summary.expenseUpdatedDate = transactionsRequest.date;
+                        _context.Summary.Update(summary);
+                    }    
+                    await _context.SaveChangesAsync();               
+                }  
+            }
+
+            else
+            {
+                return NotFound("No reference summary found to base the new record on.");
+            }
+
         }
 
-    }
+       
+
+        return Ok(new { message = "Transaction has been created successfully" });
+        }
+
 
     [HttpDelete("{id}")]
     [Authorize]
@@ -182,55 +243,52 @@ public class TransactionsController : ControllerBase
 
         var transaction = await _context.Transactions.FirstOrDefaultAsync(t => t.Id == id);
 
-        var oldSummary = await _context.Summary.Where(s => s.UserId == userId && s.budgetUpdatedDate <= transaction!.date).OrderByDescending(s => s.Id).FirstOrDefaultAsync();
-
-     
-           if (transaction != null)
+        if (transaction != null)
             {
                 _context.Transactions.Remove(transaction);
                 await _context.SaveChangesAsync();
             }
-            else
+        else
             {
                 return BadRequest(new { message = "Transaction not found" });
             }
 
-
-            var totalTransactionAmount = await _context.Transactions.Where(t => t.UserId == userId && t.date <= transaction.date).Select(t =>
+        var totalTransactionAmount = await _context.Transactions.Where(t => t.UserId == userId && t.date <= transaction.date).Select(t =>
                 t.transactionAmount
-            ).SumAsync();
+            ).SumAsync();    
 
+        var affectedSummary = await _context.Summary.Where(s => s.UserId == userId && s.budgetUpdatedDate == transaction.date)
+                    .FirstOrDefaultAsync();
 
-            var newSummary = new Summary();
-
-            newSummary!.UserId = userId;
-            newSummary.expense = totalTransactionAmount;
-            newSummary.budget = oldSummary!.budget;
-            newSummary.balance = oldSummary.budget - totalTransactionAmount;
-            newSummary.expenseUpdatedDate = DateOnly.FromDateTime(DateTime.UtcNow);
-            newSummary.budgetUpdatedDate = oldSummary.budgetUpdatedDate;
-
-            _context.Summary.Add(newSummary);
+        if (affectedSummary != null)
+        {
+            affectedSummary.expense = totalTransactionAmount;
+            affectedSummary.balance = affectedSummary.budget - affectedSummary.expense;
+            affectedSummary.expenseUpdatedDate = transaction.date;
+            _context.Summary.Update(affectedSummary);
             await _context.SaveChangesAsync();
+        }
+        
+        var futureSummaries = 
+            await _context.Summary
+                .Where(s => s.UserId == userId && s.budgetUpdatedDate > transaction.date)
+                .ToListAsync()
+           ;
 
-            var latestSummary = await _context.Summary.Where(s => s.UserId == userId)
-                            .OrderByDescending(s => s.budgetUpdatedDate).ThenByDescending(s => s.Id)
-                            .FirstOrDefaultAsync();
-            var updatedTransactionAmount = await _context.Transactions.Where(t => t.UserId == userId && t.date <= latestSummary.budgetUpdatedDate).Select(t =>
-                t.transactionAmount
-            ).SumAsync();                
+        if (futureSummaries.Count != 0) {
+            foreach (var summary in futureSummaries)
+                {   
+                    totalTransactionAmount = await _context.Transactions.Where(t => t.UserId == userId && t.date <= summary.budgetUpdatedDate).Select(t =>
+                                        t.transactionAmount
+                                    ).SumAsync();
+                    summary.expense = totalTransactionAmount;
+                    summary.balance = summary.budget - summary.expense;     
+                    _context.Summary.Update(summary);
+                   }    
+                 await _context.SaveChangesAsync();               
+            }  
 
-            if (latestSummary != null)
-            {
-                latestSummary.expense = updatedTransactionAmount;
-                latestSummary.balance = latestSummary.budget - updatedTransactionAmount;
-                latestSummary.expenseUpdatedDate = DateOnly.FromDateTime(DateTime.UtcNow);
-
-                _context.Summary.Update(latestSummary);
-                await _context.SaveChangesAsync();
-            }
-
-            return Ok(new { message = "Transaction has been removed successfully" });
+        return Ok(new { message = "Transaction has been removed successfully" });
       
 
     }
@@ -245,31 +303,107 @@ public class TransactionsController : ControllerBase
             return Unauthorized("User not found");
         }
 
-        var oldSummary = await _context.Summary.Where(s => s.UserId == userId).OrderByDescending(s => s.Id).ToListAsync();
+        var oldSummary = await _context.Summary.Where(s => s.UserId == userId && s.budgetUpdatedDate == budgetRequest.date)
+                        .FirstOrDefaultAsync();
+
+        var previousSummaries = await _context.Summary.Where(s => s.UserId == userId && s.budgetUpdatedDate < budgetRequest.date)
+                        .OrderByDescending(s => s.budgetUpdatedDate)
+                        .FirstOrDefaultAsync();         
+
         var newSummary = new Summary();
-      
-        if (oldSummary.Count == 0)
+
+        if (oldSummary == null && previousSummaries == null)
         {
             newSummary.UserId = userId;
-            newSummary.budgetUpdatedDate = DateOnly.FromDateTime(DateTime.UtcNow);
+            newSummary.budgetUpdatedDate = budgetRequest.date;
             newSummary.budget = budgetRequest.budget;
             newSummary.balance = budgetRequest.budget;
             newSummary.expenseUpdatedDate = null;
             _context.Summary.Add(newSummary);
             _context.SaveChanges();
-        }
-        else
-        {
-            newSummary.UserId = userId;
-            newSummary.budgetUpdatedDate = DateOnly.FromDateTime(DateTime.UtcNow);
-            newSummary.budget = oldSummary.FirstOrDefault()!.budget + budgetRequest.budget;
-            newSummary.balance = oldSummary.FirstOrDefault()!.budget + budgetRequest.budget - oldSummary.ElementAt(0).expense;
-            newSummary.expenseUpdatedDate = oldSummary.FirstOrDefault()!.expenseUpdatedDate.HasValue ? oldSummary.ElementAt(0).expenseUpdatedDate : null;
-            _context.Summary.Add(newSummary);
-            _context.SaveChanges();
-        }
 
-        return Ok(new { message = "Budget has been updated successfully" });
+            //update future summaries
+            var futureSummaries = await _context.Summary
+                .Where(s => s.UserId == userId && s.budgetUpdatedDate > budgetRequest.date)
+                .ToListAsync();
+
+            if (futureSummaries.Count != 0)
+            {
+                
+                foreach (var summary in futureSummaries)
+                {
+                    summary.budget += budgetRequest.budget;
+                    summary.balance = summary.budget - summary.expense;
+                    _context.Summary.Update(summary);
+                    Console.WriteLine(summary.budget);
+                }
+                await _context.SaveChangesAsync();
+            }
+        }
+            
+            if (oldSummary == null && previousSummaries != null)
+            {
+            Console.WriteLine("inside block");
+                newSummary.UserId = userId;
+                newSummary.budgetUpdatedDate = budgetRequest.date;
+                newSummary.budget = previousSummaries.budget + budgetRequest.budget;
+                newSummary.balance = newSummary.budget;
+                newSummary.expenseUpdatedDate = null;
+                _context.Summary.Add(newSummary);
+                _context.SaveChanges();
+
+                //update future summaries
+                var futureSummaries = await _context.Summary
+                   .Where(s => s.UserId == userId && s.budgetUpdatedDate > budgetRequest.date)
+                   .ToListAsync();
+
+                if (futureSummaries.Count != 0)
+                {
+                    
+                    foreach (var summary in futureSummaries)
+                    {
+                        summary.budget += budgetRequest.budget;
+                        summary.balance = summary.budget - summary.expense;
+                        _context.Summary.Update(summary);
+                        Console.WriteLine(summary.budget);
+                    }
+                    await _context.SaveChangesAsync();
+                }
+
+
+            }
+            else
+            {
+                
+                var existingSummary = oldSummary;
+            if (existingSummary != null)
+            {
+                existingSummary.budgetUpdatedDate = budgetRequest.date;
+                existingSummary.budget += budgetRequest.budget;
+                existingSummary.balance = existingSummary.budget - existingSummary.expense;
+                _context.Summary.Update(existingSummary);
+                _context.SaveChanges();
+
+                var futureSummaries = await _context.Summary
+                   .Where(s => s.UserId == userId && s.budgetUpdatedDate > budgetRequest.date)
+                   .ToListAsync();
+
+                if (futureSummaries.Count != 0)
+                {
+
+                    foreach (var summary in futureSummaries)
+                    {
+                        summary.budget += budgetRequest.budget;
+                        summary.balance = summary.budget - summary.expense;
+                        _context.Summary.Update(summary);
+                    }
+                    await _context.SaveChangesAsync();
+                }
+            }
+            }
+        await _context.SaveChangesAsync();
+
+        return Ok(new { message = "Budget has been updated and propogated successfully" });
 
     }
 
@@ -283,18 +417,32 @@ public class TransactionsController : ControllerBase
             return Unauthorized("User not found");
         }
 
-        var oldSummary = await _context.Summary.Where(s => s.UserId == userId).OrderByDescending(s => s.Id).ToListAsync();
-        var newSummary = new Summary();
-    
-        if (oldSummary.Count != 0)
+
+        var existingSummary = await _context.Summary.Where(s => s.UserId == userId && s.budgetUpdatedDate == budgetRequest.date)
+                        .FirstOrDefaultAsync();                   
+        
+           
+        if (existingSummary != null)
         {
-            newSummary.UserId = userId;
-            newSummary.budgetUpdatedDate = DateOnly.FromDateTime(DateTime.UtcNow);
-            newSummary.budget = oldSummary.FirstOrDefault()!.budget - budgetRequest.budget;
-            newSummary.balance = oldSummary.FirstOrDefault()!.budget - budgetRequest.budget - oldSummary.FirstOrDefault()!.expense;
-            newSummary.expenseUpdatedDate = oldSummary.FirstOrDefault()!.expenseUpdatedDate.HasValue ? oldSummary.FirstOrDefault()!.expenseUpdatedDate : null;
-            _context.Summary.Add(newSummary);
+            existingSummary.budgetUpdatedDate = budgetRequest.date;
+            existingSummary.budget -= budgetRequest.budget;
+            existingSummary.balance = existingSummary.budget - existingSummary.expense;
+
+            _context.Summary.Update(existingSummary);
             _context.SaveChanges();
+
+             var futureSummaries = await _context.Summary
+                .Where(s => s.UserId == userId && s.budgetUpdatedDate > budgetRequest.date)
+                .ToListAsync();
+
+            foreach (var summary in futureSummaries)
+            {
+                summary.budget -= budgetRequest.budget;            
+                summary.balance = summary.budget - summary.expense;
+                _context.Summary.Update(summary);
+
+            }    
+            await _context.SaveChangesAsync();
 
             return Ok(new { message = "Budget has been adjusted successfully" });
         }

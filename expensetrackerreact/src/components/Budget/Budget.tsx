@@ -14,40 +14,44 @@ export function Budget(): JSX.Element {
     
 
     const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-        setInputBudget(e.target.value);
-        if (hasNumber.test(e.target.value)) {
-            setDisabled(false);            
-        }
-        if (e.target.value === '') {
-            setDisabled(true);
-        }
+        const value = e.target.value;
+        setInputBudget(value);
+        setDisabled(!hasNumber.test(value));
     }
 
     const addToBudget = async (e: React.FormEvent) => {
         e.preventDefault(); 
-        setLoading(true);       
-        await addBudget({budget: Number(inputBudget)})
-            .then(() => {budgetContextManager?.fetchBudget()})
-            .then(() => {
-                setInputBudget('');
-                budgetContextManager?.setBudgetDisplay(true);
-                setDisabled(false);
-                setLoading(false);
-            })
-            .catch((err) => {console.log(err)})              
+        setLoading(true);           
+        try {
+            await addBudget({ budget: Number(inputBudget) });
+            await budgetContextManager?.fetchBudget();
+            budgetContextManager?.setBudgetDisplay(true);
+            setInputBudget('');
+            setDisabled(true);
+            } catch (err) {
+            console.error("Add to budget failed:", err);
+            } finally {
+            setLoading(false);
+        }
+              
     }
 
     const removeFromBudget = async (e: React.FormEvent) => {
         e.preventDefault();
         setLoading(true); 
-        await removeBudget({budget: Number(inputBudget)})
-            .then(() => {budgetContextManager?.fetchBudget()})
-            .then(() => {
-                setInputBudget('');
-                budgetContextManager?.setBudgetDisplay(true);
-                setLoading(false); 
-            })
-            .catch((err) => {console.log(err)}) 
+        
+        try {
+            await removeBudget({ budget: Number(inputBudget) });
+            await budgetContextManager?.fetchBudget();
+            budgetContextManager?.setBudgetDisplay(true);
+            setInputBudget('');
+            setDisabled(true);
+        } catch (err) {
+            console.error("Remove from budget failed:", err);
+        } finally {
+            setLoading(false);
+        }
+
     }    
 
     const LoadingSpinner = () => {
@@ -61,8 +65,18 @@ export function Budget(): JSX.Element {
  
     if (loading === true) {
         return (
-            LoadingSpinner()
+            <LoadingSpinner />
         )
+    }
+    else if (Number(budgetContextManager?.budget) === 0) {
+         return (
+             <div id="manage-budget">
+                <h2>Manage your budget</h2>
+                <input id="budget" type="number"  value={inputBudget} onChange={handleChange}></input>
+                <button type="submit" disabled={disabled} onClick={addToBudget}>Add to Budget</button>
+                <button type="submit" disabled={disabled} onClick={removeFromBudget}>Remove from Budget</button>               
+            </div>
+    )        
     }
     else {
     return (

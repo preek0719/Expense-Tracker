@@ -22,21 +22,25 @@ export function BudgetManager({children}: {children: React.ReactNode}) : JSX.Ele
          const [balance, setBalance] = useState<string>('');
          const [budgetDisplay, setBudgetDisplay] = useState(false);
 
-         const fetchBudget = async () => {      
-                 await getBudget()
-                 .then((response) => 
-                     {
-                         setBudget(response.budget.toString());
-                         setExpense(response.expense.toString());
-                         setBalance(response.balance.toString());
-                     })  
-                 .catch((err) => console.log(err));        
-             };  
+         const fetchBudget = async () => {   
+                 
+        try {
+           const response = await getBudget();
+           setBudget(response.budget.toString());
+           setExpense(response.expense.toString());
+           setBalance(response.balance.toString());
+          } catch (err) {
+         console.error("Failed to fetch budget:", err);
+         }        
+         };  
 
-          useEffect(() => {   
-                  setBudgetDisplay(true); 
-                  fetchBudget();
-          }, []);   
+        useEffect(() => {              
+             const initializeBudget = async () => {
+            await fetchBudget();
+            setBudgetDisplay(true);
+             };
+              initializeBudget();
+        }, []);   
 
 
           return (

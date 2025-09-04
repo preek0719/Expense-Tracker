@@ -42,6 +42,11 @@ export function ViewEditTransactions(): JSX.Element {
             LoadingSpinner()
         )
     }
+    else if (transactions?.length === 0) {
+        return (
+        <p>No transactions to display!</p>
+        )
+    }
     else {    
     return (
         <table id='transactions-table'>

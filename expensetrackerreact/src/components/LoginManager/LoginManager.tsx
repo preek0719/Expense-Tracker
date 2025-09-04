@@ -10,15 +10,17 @@ interface LoginProviderProps {
 export function LoginManager(props: LoginProviderProps): JSX.Element {
 
     const [,setLoggedIn] = useState(false);
-
+   
     function login() {
         sessionStorage.setItem("isLoggedIn", "true");
         setLoggedIn(true);
+       
     }
 
     function logOut() {
         sessionStorage.setItem("isLoggedIn", "false");
-        setLoggedIn(false);
+        setLoggedIn(false);       
+        sessionStorage.clear();
     }
 
     function generateContext() {
