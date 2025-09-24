@@ -74,8 +74,11 @@ export function Budget(): JSX.Element {
              <div id="manage-budget">
                 <h2>Manage your budget</h2>
                 <input id="budget" type="number"  value={inputBudget} onChange={handleChange}></input>
+                <input type="date" disabled={disabled} className="budget-date" value={budgetDate} onChange={(e: React.ChangeEvent<HTMLInputElement>)  => setBudgetDate(e.target.value)} />
+                 <div id="budget-button-group">   
                 <button type="submit" disabled={disabled} onClick={addToBudget}>Add to Budget</button>
-                <button type="submit" disabled={disabled} onClick={removeFromBudget}>Remove from Budget</button>               
+                <button type="submit" disabled={disabled} onClick={removeFromBudget}>Remove from Budget</button>    
+                </div>           
             </div>
     )        
     }
@@ -85,8 +88,10 @@ export function Budget(): JSX.Element {
         <h2>Manage your budget</h2>
         <input id="budget" type="number"  value={inputBudget} onChange={handleChange}></input>
         <input type="date" disabled={disabled} className="budget-date" value={budgetDate} onChange={(e: React.ChangeEvent<HTMLInputElement>)  => setBudgetDate(e.target.value)} />
+         <div id="budget-button-group">    
         <button type="submit" disabled={disabled} onClick={addToBudget}>Add to Budget</button>
         <button type="submit" disabled={disabled} onClick={removeFromBudget}>Remove from Budget</button>
+        </div>
         <table id='summary-table'>
             <tbody>
             <tr>

@@ -3,20 +3,39 @@
     flex-direction: column;
     justify-content: center;
     align-items: center;
-    gap: 20px;
+    gap: 5px;
 }
 
-.expense div label {
+.expense div label, select {
     padding: 5px;
     margin-left: 2px;
 }
 
+
+
 button {
-    // margin-left: 4px;
-     border-radius: 5px;
+    margin-left: 10px;
+    padding: 2px;
+    border-radius: 5px;
     cursor: pointer;
+   
 }
 
+
+.transaction-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 5px;
+  margin-bottom: 20px;
+}
+
+.error-transaction {
+     font-size:small;
+    color: red;
+    font-style: italic;
+    // display: block;
+    // margin-top: 4px;
+}
 
 
 th {
@@ -31,4 +50,14 @@ td {
 
  tr:nth-child(even) {
     height: 50px;
+}
+
+#transactions-add-remove-button {
+    display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  padding: 2px;
+    border-radius: 5px;
+  gap: 5px;
+  margin-bottom: 20px;
+  
 }

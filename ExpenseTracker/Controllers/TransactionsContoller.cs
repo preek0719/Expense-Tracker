@@ -351,7 +351,8 @@ public class TransactionsController : ControllerBase
                 newSummary.UserId = userId;
                 newSummary.budgetUpdatedDate = budgetRequest.date;
                 newSummary.budget = previousSummaries.budget + budgetRequest.budget;
-                newSummary.balance = newSummary.budget;
+                newSummary.expense = previousSummaries.expense;
+               newSummary.balance = newSummary.budget - newSummary.expense;           
                 newSummary.expenseUpdatedDate = null;
                 _context.Summary.Add(newSummary);
                 _context.SaveChanges();

@@ -20,9 +20,9 @@ export function Login() : JSX.Element {
 
     const submit = async (data: {email: string, password: string}) => {
         try {
-        const result = await logIn(data.email, data.password);
+        await logIn(data.email, data.password);
         loginContext.login();
-        navigate("/summary");
+        navigate("/budget");
         setError("");
         }
         catch (e: any) {
@@ -37,11 +37,11 @@ export function Login() : JSX.Element {
             <h2>Sign-In</h2>
             <label>Email</label>
             <input {...register("email", {required: "Email is required"})} type="email"></input>            
-            {errors.email && (<span className="error">{errors.email.message}</span> )}
+            {errors.email && (<span className="error-login">{errors.email.message}</span> )}
             <label>Password</label>
             <input {...register("password", {required: "Password is required"})} type="password"></input>
-            {errors.password && (<span className="error">{errors.password.message}</span>)}
-            {error && (<span className="error">{error}</span>)}
+            {errors.password && (<span className="error-login">{errors.password.message}</span>)}
+            {error && (<span className="error-login">{error}</span>)}
             <button className="submit" type="submit">Submit</button>
             </form>
             

@@ -10,8 +10,8 @@ export function Header(): JSX.Element {
      if (isLoggedIn === true) {
         return (
              <header className="header">  
-                <NavLink className="home-link" to="/summary">Home</NavLink>  
-                <NavLink className="graph-link" to="/graph">Graph</NavLink>      
+                <NavLink className="home-link" to="/budget">Budget</NavLink>  
+                <NavLink className="graph-link" to="/summary">Summary</NavLink>      
                 <NavLink className="Log-Out" to="/" onClick={() => {logOut()}}>Log-Out</NavLink>      
             </header>
         )
@@ -19,7 +19,7 @@ export function Header(): JSX.Element {
      else {
         return (
             <header className="header">           
-                <NavLink className="home-link" to="/">Home</NavLink>  
+                <NavLink className="home-link" to="/">Expense Tracker</NavLink>  
                 {/* <NavLink className="Log-In" to="/">Log-In</NavLink>     */}
             </header>
          )

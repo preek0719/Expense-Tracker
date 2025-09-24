@@ -9,22 +9,29 @@ interface LoginProviderProps {
 
 export function LoginManager(props: LoginProviderProps): JSX.Element {
 
-    const [,setLoggedIn] = useState(false);
+    // const [,setLoggedIn] = useState(false);
+
+    
+const [isLoggedIn, setLoggedIn] = useState(() => {
+  const stored = localStorage.getItem("isLoggedIn");
+  return stored ? JSON.parse(stored) : false;
+});
+
    
     function login() {
-        sessionStorage.setItem("isLoggedIn", "true");
+        localStorage.setItem("isLoggedIn", "true");
         setLoggedIn(true);
        
     }
 
     function logOut() {
-        sessionStorage.setItem("isLoggedIn", "false");
+        localStorage.setItem("isLoggedIn", "false");
         setLoggedIn(false);       
-        sessionStorage.clear();
+        localStorage.removeItem("isLoggedIn");
     }
 
     function generateContext() {
-        const loggedInStatus = sessionStorage.getItem("isLoggedIn");
+        const loggedInStatus = localStorage.getItem("isLoggedIn");
         return {
             isLoggedIn: loggedInStatus ? JSON.parse(loggedInStatus!) : false,
             login: login,

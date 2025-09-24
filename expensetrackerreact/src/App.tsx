@@ -14,8 +14,8 @@ function App() {
     <Header />
     <Routes>      
       <Route path="/" element={<User />} />
-      <Route path="/summary" element={<Summary />} />
-      <Route path="/graph" element={<Graph />} />
+      <Route path="/budget" element={<Summary />} />
+      <Route path="/summary" element={<Graph />} />
     </Routes>    
     </BrowserRouter>
     </LoginManager> 

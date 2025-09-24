@@ -3,18 +3,22 @@
     flex-direction: column;
     justify-content: center;
     align-items: center;
-    gap: 20px;
+    gap: 10px;
 }
 
 #manage-budget button {
+    margin-left: 10px;
+    padding: 2px;
     border-radius: 5px;
     cursor: pointer;
 }
 
-#budget {
+#budget, .budget-date {
     width: 10%
    
 }
+
+
 
 #summary-table, th, td {
     border: 1px solid;

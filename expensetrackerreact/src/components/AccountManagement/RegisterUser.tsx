@@ -21,10 +21,10 @@ export function RegisterUser() : JSX.Element {
         
         const submit = async (data: {userName: string, email: string, password: string}) => {
             try {
-            const result = await createUser(data);
+            await createUser(data);
             loginContext.login();
             await logIn(data.email, data.password);
-            navigate("/summary");            
+            navigate("/budget");            
             setError("");
             }
             catch (e: any) {
@@ -42,17 +42,17 @@ export function RegisterUser() : JSX.Element {
                 pattern: { value: /^[a-zA-Z0-9_]{4,16}$/,
                            message: "Username must be 4-16 characters and contain only letters, numbers, or underscores"}
             })} type="text"></input>
-            {errors.userName && (<span className="error">{errors.userName.message}</span> )}
+            {errors.userName && (<span className="error-register">{errors.userName.message}</span> )}
             <label>Email</label>
             <input {...register("email", {required: "Email is required"})} type="email"></input>
-            {errors.email && (<span className="error">{errors.email.message}</span> )}
+            {errors.email && (<span className="error-register">{errors.email.message}</span> )}
             <label>Password</label>
             <input {...register("password", {required: "Password is required",
                 pattern: { value: /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^a-zA-Z0-9]).{6,}$/,
                            message: "Password should be mininium 6 characters and should include 1 uppercase, 1 lowercase, 1 non-alphanumeric and 1 number"}
                 })} type="password"></input>
-            {errors.password && (<span className="error">{errors.password.message}</span>)}
-             {error && (<span className="error">{error}</span>)}
+            {errors.password && (<span className="error-register">{errors.password.message}</span>)}
+             {error && (<span className="error-register">{error}</span>)}
             <button className="submit" type="submit">Submit</button>
             </form>           
         </div>

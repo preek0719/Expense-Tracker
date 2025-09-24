@@ -1,4 +1,4 @@
-import React, { JSX, useContext, useState, useEffect } from "react";
+import React, { JSX, useContext} from "react";
 import {Budget} from "../../components/Budget/Budget";
 import { BudgetManager} from "../../components/Budget/BudgetContext";
 import {AddTransactions} from "../../components/Transactions/AddTransactions";
@@ -19,7 +19,9 @@ export function Summary(): JSX.Element {
       else {
          return (
             <BudgetManager>
-             <><Budget /><AddTransactions /></>
+             <><Budget />
+             <hr className="section-divider" />
+             <AddTransactions /></>
              </BudgetManager>
        )
    }
